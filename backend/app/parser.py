@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 from pypdf import PdfReader
 from docx import Document
 
@@ -102,8 +103,43 @@ def _split_dates(line: str) -> tuple[str, str, str]:
     title = (line[:match.start()] + line[match.end():]).strip(" -–—|,·")
     return title, match.group(1), match.group(2)
 
+def _github_repo_slug(url: str) -> str | None:
+    parsed = urlparse(url)
+    if (parsed.hostname or "").lower() != "github.com":
+        return None
+    parts = [unquote(part).lower() for part in parsed.path.strip("/").split("/") if part]
+    if len(parts) < 2 or parts[1] in {"issues", "pulls", "settings", "actions", "wiki"}:
+        return None
+    return re.sub(r"[^a-z0-9]+", " ", parts[1]).strip()
+
+def _match_project_for_repo(projects: list[dict[str, str]], url: str) -> dict[str, str] | None:
+    slug = _github_repo_slug(url)
+    if not slug:
+        return None
+    slug_terms = set(slug.split())
+    candidates: list[tuple[int, dict[str, str]]] = []
+    for entry in projects:
+        description = " ".join((entry.get("Project title", ""), entry.get("Project category", ""), entry.get("Project description", ""))).lower()
+        normalized = re.sub(r"[^a-z0-9]+", " ", description)
+        terms = set(normalized.split())
+        score = len(slug_terms & terms)
+        if "tds" in slug_terms and ("tools in data science" in description or "data science" in description):
+            score += 4
+        if "co2" in slug_terms and ("emissions" in description or "emission" in description):
+            score += 4
+        if "mongo" in slug_terms and ("notes" in description or "mongodb" in description):
+            score += 4
+        if score:
+            candidates.append((score, entry))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    if len(candidates) > 1 and candidates[0][0] == candidates[1][0]:
+        return None
+    return candidates[0][1]
+
 def parse_resume(text: str) -> dict:
-    """Turn common resume text into editable ResumeForge form fields."""
+    """Turn common resume text into editable ResumeMaker form fields."""
     before, blocks = _split_sections(text)
     all_text = "\n".join([*before, *(line for lines in blocks.values() for line in lines)])
     email_match = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", all_text)
@@ -197,15 +233,14 @@ def parse_resume(text: str) -> dict:
                 field = "GitHub repository link" if item["label"].lower() == "github project" else "Demo video link"
                 entry[field] = item["url"]
         else:
-            repo_urls = [url for url in url_values if "github.com" in url.lower()]
-            project_repo_urls = repo_urls[1:] if len(repo_urls) > 1 else repo_urls
-            for index, entry in enumerate(projects):
-                if index < len(project_repo_urls):
-                    entry["GitHub repository link"] = project_repo_urls[index]
+            repo_urls = list(dict.fromkeys(url for url in url_values if _github_repo_slug(url)))
+            for url in repo_urls:
+                matched_project = _match_project_for_repo(projects, url)
+                if matched_project and not matched_project.get("GitHub repository link"):
+                    matched_project["GitHub repository link"] = url
         sections["projects"] = projects
 
     experiences: list[dict[str, str]] = []
-    experience_certificates: list[dict[str, str]] = []
     for line in blocks.get("experience", []):
         has_certificate = bool(re.search(r"\bcertificate\s*$", line, flags=re.I))
         line_without_certificate = re.sub(r"\bcertificate\s*$", "", line, flags=re.I).strip(" -–—|")
@@ -214,20 +249,18 @@ def parse_resume(text: str) -> dict:
         if not clean:
             continue
         if has_certificate and not start:
-            experience_certificates.append({"Certificate name": clean, "Issuing organisation": ""})
+            experiences.append({"Job title / Role": clean, "Organisation name": "", "Employment type": "Internship", "Start date": "", "End date": ""})
             continue
         if start or not experiences:
-            experiences.append({"Job title / Role": parts[0], "Organisation name": "", "Employment type": parts[1] if len(parts) > 1 else "", "Start date": start, "End date": end})
+            employment_types = {"internship", "full time", "full-time", "part time", "part-time", "contract", "temporary", "freelance", "apprenticeship"}
+            employment_type = next((part for part in parts[1:] if re.sub(r"\s+", " ", re.sub(r"[^a-z -]", "", part.lower())).strip() in employment_types), "")
+            organization = next((part for part in parts[1:] if part != employment_type), "")
+            experiences.append({"Job title / Role": parts[0], "Organisation name": organization, "Employment type": employment_type, "Start date": start, "End date": end})
         else:
             experiences[-1]["Responsibilities"] = (experiences[-1].get("Responsibilities", "") + " " + clean).strip()
     experience_links = [item for item in link_items if item["label"].lower() == "certificate"]
-    for entry, item in zip(experiences, experience_links[:len(experiences)]):
+    for entry, item in zip(experiences, experience_links):
         entry["Internship certificate link"] = item["url"]
-    for entry, item in zip(experience_certificates, experience_links[len(experiences):]):
-        entry["Certificate URL"] = item["url"]
-    certificates.extend(experience_certificates)
-    if certificates:
-        sections["certificates"] = certificates
     if experiences:
         sections["experience"] = experiences
 

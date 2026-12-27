@@ -1,11 +1,11 @@
 export default function Home() {
   return <main className="shell">
-    <nav><strong className="brand">ResumeForge</strong><span>Build a resume that grows with you.</span><a href="#start">Get started</a></nav>
+    <nav><strong className="brand">ResumeMaker</strong><span>Build a resume that grows with you.</span><a href="#start">Get started</a></nav>
     <section className="hero">
       <p className="eyebrow">YOUR CAREER, WELL PRESENTED</p>
       <h1>One place for every version of your resume.</h1>
       <p className="sub">Import an existing PDF or Word file, review the information we detect, and create a polished resume you can update whenever you need.</p>
-      <div className="actions" id="start"><a className="primary" href="/builder">Create a resume</a><a className="secondary" href="/builder?mode=import">Import existing resume</a></div>
+      <div className="actions" id="start"><a className="primary" href="/builder?new=1">Create a resume</a><a className="secondary" href="/builder?mode=import&amp;new=1">Import existing resume</a></div>
       <p className="note">No AI service required. Your uploaded information is parsed locally by the application.</p>
     </section>
     <section className="features">

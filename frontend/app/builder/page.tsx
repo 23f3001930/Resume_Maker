@@ -7,7 +7,7 @@ type ResumeData = { personal: Entry; summary: string; sections: Record<string, E
 
 const sectionDefinitions = [
   { id: 'education', title: 'Education', fields: ['Degree', 'Qualification', 'University / Institute name', 'Location', 'Start date', 'End date / Expected graduation', 'CGPA / Percentage', 'Description'] },
-  { id: 'certificates', title: 'Certificates and certifications', fields: ['Certificate name', 'Issuing organisation', 'Issue date', 'Expiry date (optional)', 'Credential ID', 'Certificate URL'] },
+  { id: 'certificates', title: 'Certificates', fields: ['Certificate name', 'Issuing organisation', 'Issue date', 'Expiry date (optional)', 'Credential ID', 'Certificate URL'] },
   { id: 'projects', title: 'Projects', fields: ['Project title', 'Project category', 'Project description', 'Technologies used', 'GitHub repository link', 'Live deployment link', 'Demo video link', 'Project documentation link', 'Project start date', 'Project end date'] },
   { id: 'experience', title: 'Internships and work experience', fields: ['Organisation name', 'Job title / Role', 'Employment type', 'Start date', 'End date', 'Responsibilities', 'Skills used', 'Achievements', 'Internship certificate link'] },
   { id: 'skills', title: 'Technical and other skills', fields: ['Programming languages', 'Frameworks and libraries', 'Databases', 'Tools and platforms', 'Backend technologies', 'Data science and AI', 'Soft skills', 'Other skills'] },
@@ -52,12 +52,22 @@ export default function Builder() {
   const [format, setFormat] = useState('pdf');
   const [openSections, setOpenSections] = useState<string[]>(['education', 'certificates', 'projects', 'experience', 'skills', 'achievements']);
   const [saveStatus, setSaveStatus] = useState('');
+  const [exportStatus, setExportStatus] = useState('');
   const [importStatus, setImportStatus] = useState('');
   const [isImporting, setIsImporting] = useState(false);
   const importSequence = useRef(0);
 
   useEffect(() => {
     try {
+      const startsNewResume = new URLSearchParams(window.location.search).get('new') === '1';
+      if (startsNewResume) {
+        localStorage.removeItem('resumeforge-draft');
+        localStorage.removeItem('resumeforge-draft-id');
+        localStorage.removeItem('resumeforge-sections');
+        setData(emptyData);
+        setOpenSections(['education', 'certificates', 'projects', 'experience', 'skills', 'achievements']);
+        return;
+      }
       const removeLegacyAwards = localStorage.getItem('resumeforge-awards-optional') !== 'yes';
       const saved = localStorage.getItem('resumeforge-draft');
       if (saved) setData(normalizeResumeData(JSON.parse(saved)));
@@ -157,14 +167,22 @@ export default function Builder() {
   function exportResume() {
     const content = document.getElementById('resume-document')?.innerHTML ?? '';
     const name = data.personal['Full name']?.trim() || 'resume';
-    const printable = `<!doctype html><html><head><meta charset="utf-8"><title>${name} - Resume</title><style>@page{size:Letter;margin:0}*{box-sizing:border-box}body{font:10pt/1.42 Arial,sans-serif;color:#20242b;margin:0;background:#edf0f5}.resume-document{width:8.5in;min-height:11in;margin:28px auto;padding:.62in .68in;background:#fff;box-shadow:0 5px 28px #14213d20}.resume-header{text-align:center;margin-bottom:18px}.resume-header h1{font-size:21pt;margin:0 0 7px}.contact-line{font-size:9pt;color:#454b55;line-height:1.5}.resume-document a{color:#245b9e;text-decoration:underline}.resume-section{margin-top:15px}.resume-section h2{font-size:11pt;letter-spacing:.7px;border-bottom:1.5px solid #333;padding-bottom:4px;margin:0 0 8px}.resume-section p{margin:4px 0;white-space:pre-wrap}.resume-entry{margin:0 0 9px}.resume-entry-title{font-weight:700}.resume-line{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.resume-meta{display:flex;align-items:baseline;gap:12px;white-space:nowrap}.resume-tag{font-size:8pt;font-weight:bold}.resume-date,.resume-muted{color:#454b55}.resume-date{font-size:9pt}.resume-muted{font-style:italic}.resume-inline-link{white-space:nowrap;margin-left:5px}@media print{body{background:white}.resume-document{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}}</style></head><body>${content}</body></html>`;
+    const printable = `<!doctype html><html><head><meta charset="utf-8"><title>${name} - Resume</title><style>@page{size:A4;margin:.55in .6in}*{box-sizing:border-box}body{font:10pt/1.42 Arial,sans-serif;color:#20242b;margin:0;background:#edf0f5}.resume-document{width:8.5in;min-height:11in;margin:28px auto;padding:.62in .68in;background:#fff;box-shadow:0 5px 28px #14213d20}.resume-header{text-align:center;margin-bottom:18px}.resume-header h1{font-size:21pt;margin:0 0 7px}.contact-line{font-size:9pt;color:#454b55;line-height:1.5}.resume-document a{color:#245b9e;text-decoration:underline}.resume-section{margin-top:15px}.resume-section h2{font-size:11pt;letter-spacing:.7px;border-bottom:1.5px solid #333;padding-bottom:4px;margin:0 0 8px;break-after:avoid-page;page-break-after:avoid}.resume-section p{margin:4px 0;white-space:pre-wrap}.resume-entry{margin:0 0 9px;break-inside:avoid-page;page-break-inside:avoid}.resume-entry-title{font-weight:700}.resume-line{display:flex;justify-content:space-between;gap:12px;align-items:baseline;break-inside:avoid-page;page-break-inside:avoid}.resume-meta{display:flex;align-items:baseline;gap:12px;white-space:nowrap}.resume-tag{font-size:8pt;font-weight:bold}.resume-date,.resume-muted{color:#454b55}.resume-date{font-size:9pt}.resume-muted{font-style:italic}.resume-inline-link{white-space:nowrap;margin-left:5px}@media print{body{background:white}.resume-document{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}}</style></head><body>${content}</body></html>`;
     if (format === 'pdf') {
       const printWindow = window.open('', '_blank');
-      if (!printWindow) return;
+      if (!printWindow) {
+        setExportStatus('Your browser blocked the PDF window. Allow pop-ups for ResumeMaker, then click Make resume again.');
+        return;
+      }
       printWindow.document.write(printable);
       printWindow.document.close();
-      printWindow.focus();
-      printWindow.print();
+      setExportStatus('In the print window, choose “Save as PDF” to download your resume.');
+      window.setTimeout(() => {
+        if (!printWindow.closed) {
+          printWindow.focus();
+          printWindow.print();
+        }
+      }, 400);
     } else {
       const blob = new Blob(['\ufeff', printable], { type: 'application/msword' });
       const url = URL.createObjectURL(blob);
@@ -194,7 +212,7 @@ export default function Builder() {
   ].filter(Boolean) as { label: string; href?: string }[];
 
   return <main className="builder builder-wide">
-    <a href="/">← ResumeForge</a>
+    <a href="/">← ResumeMaker</a>
     <div className="step-label">{step === 'edit' ? 'STEP 1 OF 2 · BUILD YOUR RESUME' : 'STEP 2 OF 2 · REVIEW YOUR RESUME'}</div>
     {step === 'edit' ? <>
       <h1>Resume information</h1>
@@ -234,10 +252,10 @@ export default function Builder() {
               <div className="resume-line"><strong className="resume-entry-title">{entry['Project title'] || 'Project'}</strong><span className="resume-meta">{entry['Project category'] && <span className="resume-tag">{entry['Project category']}</span>}<span className="resume-date">{[entry['Project start date'], entry['Project end date']].filter(Boolean).join(' – ')}</span></span></div>
               <p>{entry['Project description']}{entry['Technologies used'] && ` ${entry['Technologies used']}`}{entry['Demo video link'] && <a className="resume-inline-link" href={entry['Demo video link']}>Watch video</a>}{entry['GitHub repository link'] && <a className="resume-inline-link" href={entry['GitHub repository link']}>GitHub project</a>}{entry['Live deployment link'] && <a className="resume-inline-link" href={entry['Live deployment link']}>Live demo</a>}{entry['Project documentation link'] && <a className="resume-inline-link" href={entry['Project documentation link']}>Documentation</a>}</p>
             </> : section.id === 'experience' ? <>
-              <div className="resume-line"><strong className="resume-entry-title">{entry['Job title / Role'] || 'Experience'}</strong><span className="resume-meta">{entry['Employment type'] && <span className="resume-tag">{entry['Employment type']}</span>}<span className="resume-date">{[entry['Start date'], entry['End date']].filter(Boolean).join(' – ')}</span></span></div>
-              {entry['Organisation name'] && <p className="resume-muted">{entry['Organisation name']}</p>}
+              <div className="resume-line"><strong className="resume-entry-title">{entry['Job title / Role'] || 'Experience'}</strong><span className="resume-meta"><span className="resume-date">{[entry['Start date'], entry['End date']].filter(Boolean).join(' – ')}</span></span></div>
+              {(entry['Organisation name'] || entry['Employment type']) && <p className="resume-muted">{[entry['Organisation name'], entry['Employment type']].filter(Boolean).join(' — ')}{!entry.Responsibilities && entry['Internship certificate link'] && <a className="resume-inline-link" href={entry['Internship certificate link']}>Certificate</a>}</p>}
               {entry.Responsibilities && <p>{entry.Responsibilities}{entry['Internship certificate link'] && <a className="resume-inline-link" href={entry['Internship certificate link']}>Certificate</a>}</p>}
-              {!entry.Responsibilities && entry['Internship certificate link'] && <p className="resume-inline-row"><a className="resume-inline-link" href={entry['Internship certificate link']}>Certificate</a></p>}
+              {!entry.Responsibilities && !entry['Organisation name'] && !entry['Employment type'] && entry['Internship certificate link'] && <p className="resume-inline-row"><a className="resume-inline-link" href={entry['Internship certificate link']}>Certificate</a></p>}
               {section.fields.filter(field => ['Skills used', 'Achievements'].includes(field) && entry[field]?.trim()).map(field => <p key={field}><strong>{field}:</strong> {entry[field]}</p>)}
             </> : section.id === 'skills' ? section.fields.filter(field => entry[field]?.trim()).map(field => <p key={field}><strong>{field}:</strong> {entry[field]}</p>) : <>
               <div className="resume-line"><strong className="resume-entry-title">{entry[primary] || Object.values(entry).find(Boolean) || section.title}</strong><span className="resume-meta">{(entry['Project category'] || entry['Employment type']) && <span className="resume-tag">{entry['Project category'] || entry['Employment type']}</span>}<span className="resume-date">{[entry['Start date'], entry['End date'] || entry['End date / Expected graduation']].filter(Boolean).join(' – ')}</span></span></div>
@@ -246,7 +264,7 @@ export default function Builder() {
           </article>)}</section>;
         })}
       </div>
-      <div className="footer-actions review-actions"><button type="button" className="secondary-button" onClick={() => { setStep('edit'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>← Edit details</button><div className="export-controls"><label htmlFor="export-format">Format</label><select id="export-format" value={format} onChange={event => setFormat(event.target.value)}><option value="pdf">PDF</option><option value="word">Word (.doc)</option></select><button type="button" className="primary-button" onClick={exportResume}>Make resume ↓</button></div></div>
+      <div className="footer-actions review-actions"><button type="button" className="secondary-button" onClick={() => { setStep('edit'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>← Edit details</button><div className="export-controls"><label htmlFor="export-format">Format</label><select id="export-format" value={format} onChange={event => { setFormat(event.target.value); setExportStatus(''); }}><option value="pdf">PDF</option><option value="word">Word (.doc)</option></select><button type="button" className="primary-button" onClick={exportResume}>Make resume ↓</button></div>{exportStatus && <span className="export-status" role="status">{exportStatus}</span>}</div>
     </>}
   </main>;
 }

@@ -11,10 +11,11 @@ from app.database import Base, SessionLocal, engine
 from app import models
 from app.parser import extract_text, parse_resume
 
-app = FastAPI(title="ResumeForge API", version="0.1.0")
+app = FastAPI(title="ResumeMaker API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origin_regex=r"https://[a-zA-Z0-9-]+\.vercel\.app",
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Content-Type"],
@@ -84,6 +85,9 @@ async def import_resume(file: UploadFile = File(...)):
         text = extract_text(temporary_path)
         if not text.strip():
             raise HTTPException(status_code=422, detail="No selectable text was found. This may be a scanned PDF.")
+        normalized_text = " ".join(text.lower().split())
+        if suffix == ".pdf" and all(marker in normalized_text for marker in ("resume information", "have an existing resume", "import existing resume")):
+            raise HTTPException(status_code=422, detail="This PDF is a printout of the ResumeMaker edit form, so some link addresses and fields are clipped. Import the original resume PDF or DOCX instead.")
         return parse_resume(text)
     except HTTPException:
         raise
