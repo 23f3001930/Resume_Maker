@@ -1,4 +1,4 @@
-# ResumeMaker
+# ResumeForge
 
 A portfolio-ready starter using Next.js (TypeScript), FastAPI, PostgreSQL, SQLAlchemy, and deterministic resume parsing. No OpenAI or other LLM dependency.
 
@@ -35,7 +35,7 @@ The builder saves and reloads resume drafts through the backend API. Its API add
 
 1. Deploy the API on Render using the repository's `render.yaml` Blueprint. The API uses the free instance and may take about a minute to wake after a period without traffic.
 2. Deploy the `frontend` folder on Vercel, linked to this GitHub repository.
-3. In the Vercel project settings, add `NEXT_PUBLIC_API_URL` with the public Render API URL, for example `https://resumemaker-api.onrender.com` (without a trailing slash), then redeploy.
+3. In the Vercel project settings, add `NEXT_PUBLIC_API_URL` with the public Render API URL, for example `https://resumeforge-api.onrender.com` (without a trailing slash), then redeploy.
 
 Each visitor's resume draft stays in that visitor's browser. The free Render service has temporary storage, so its database copy can be cleared when the service restarts; users should keep the browser's local copy or export their resume.
 
