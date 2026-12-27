@@ -171,7 +171,7 @@ export default function Builder() {
     if (format === 'pdf') {
       const printWindow = window.open('', '_blank');
       if (!printWindow) {
-        setExportStatus('Your browser blocked the PDF window. Allow pop-ups for ResumeMaker, then click Make resume again.');
+        setExportStatus('Your browser blocked the PDF window. Allow pop-ups for ResumeForge, then click Make resume again.');
         return;
       }
       printWindow.document.write(printable);
@@ -212,7 +212,7 @@ export default function Builder() {
   ].filter(Boolean) as { label: string; href?: string }[];
 
   return <main className="builder builder-wide">
-    <a href="/">← ResumeMaker</a>
+    <a href="/">← ResumeForge</a>
     <div className="step-label">{step === 'edit' ? 'STEP 1 OF 2 · BUILD YOUR RESUME' : 'STEP 2 OF 2 · REVIEW YOUR RESUME'}</div>
     {step === 'edit' ? <>
       <h1>Resume information</h1>

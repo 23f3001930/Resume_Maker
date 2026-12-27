@@ -139,7 +139,7 @@ def _match_project_for_repo(projects: list[dict[str, str]], url: str) -> dict[st
     return candidates[0][1]
 
 def parse_resume(text: str) -> dict:
-    """Turn common resume text into editable ResumeMaker form fields."""
+    """Turn common resume text into editable ResumeForge form fields."""
     before, blocks = _split_sections(text)
     all_text = "\n".join([*before, *(line for lines in blocks.values() for line in lines)])
     email_match = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", all_text)

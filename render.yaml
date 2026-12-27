@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: resumemaker-api
+    name: resumeforge-api
     runtime: python
     plan: free
     rootDir: backend

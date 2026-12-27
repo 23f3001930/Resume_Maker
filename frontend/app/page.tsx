@@ -1,6 +1,6 @@
 export default function Home() {
   return <main className="shell">
-    <nav><strong className="brand">ResumeMaker</strong><span>Build a resume that grows with you.</span><a href="#start">Get started</a></nav>
+    <nav><strong className="brand">ResumeForge</strong><span>Build a resume that grows with you.</span><a href="#start">Get started</a></nav>
     <section className="hero">
       <p className="eyebrow">YOUR CAREER, WELL PRESENTED</p>
       <h1>One place for every version of your resume.</h1>
