@@ -1,0 +1,44 @@
+# ResumeForge — AI-free Resume Builder Starter
+
+A portfolio-ready starter using Next.js (TypeScript), FastAPI, PostgreSQL, SQLAlchemy, and deterministic resume parsing. No OpenAI or other LLM dependency.
+
+## Requirements
+- Node.js 20+
+- Python 3.11+
+- SQLite for local development (included with Python), or PostgreSQL 15+
+
+## Backend
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn app.main:app --reload
+```
+The backend uses the local SQLite file `backend/resumeforge_dev.db` by default. To use PostgreSQL, create the database and set `DATABASE_URL` in `backend/.env` to your PostgreSQL connection string.
+API docs: http://127.0.0.1:8000/docs
+
+## Frontend
+```bash
+cd frontend
+npm install
+copy .env.local.example .env.local
+npm run dev
+```
+Open http://localhost:3000.
+
+The builder saves and reloads resume drafts through the backend API. Its API address is configured by `NEXT_PUBLIC_API_URL` in `frontend/.env.local`.
+
+## Current scope
+- FastAPI health endpoint and SQLAlchemy database setup
+- SQLite/PostgreSQL-compatible resume draft storage and save/load API
+- Resume, education, project, experience, certification, skill, achievement and link models
+- JWT access-token login foundation and password hashing
+- Guest workspace token foundation
+- PDF/DOCX upload with deterministic field extraction and editable import review
+- Letter-size resume preview with print-to-PDF and Word-compatible DOC export
+- Next.js landing page starter
+
+This is a starter scaffold, not a finished production system. Before deployment, add migrations, complete CRUD APIs, refresh-token rotation, rate limiting, upload scanning, secure file storage, tests and deployment secrets.

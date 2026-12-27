@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Classic Professional Resume</title>
+<style>
+@page{size:Letter;margin:14mm 16mm}*{box-sizing:border-box}body{font:10pt/1.35 Arial,sans-serif;color:#20242b;margin:0}
+header{text-align:center;margin-bottom:18px}h1{font-size:21pt;margin:0 0 7px;font-weight:700}
+.contact{font-size:9pt}a{color:#245b9e;text-decoration:underline}.section{margin-top:15px}
+h2{font-size:11pt;letter-spacing:.7px;border-bottom:1.5px solid #333;padding-bottom:4px;margin:0 0 8px}
+p{margin:3px 0}.entry{margin:0 0 9px}.line{display:flex;justify-content:space-between;gap:12px}
+.name{font-weight:bold}.tag{font-size:8pt;font-weight:bold;white-space:nowrap}.muted{color:#454b55}
+ul{padding-left:17px;margin:4px 0}
+</style></head><body>
+<header><h1>{{ full_name }}</h1><div class="contact">{{ phone }} | <a href="mailto:{{ email }}">{{ email }}</a> | <a href="{{ portfolio_url }}">Portfolio</a> | <a href="{{ github_url }}">GitHub</a> | <a href="{{ linkedin_url }}">LinkedIn</a> | {{ location }}</div></header>
+<section class="section"><h2>ABOUT ME</h2><p>{{ summary }}</p></section>
+<section class="section"><h2>EDUCATION</h2>{{ education_rows }}</section>
+<section class="section"><h2>CERTIFICATES</h2>{{ certificate_rows }}</section>
+<section class="section"><h2>PROJECTS</h2>{{ project_rows }}</section>
+<section class="section"><h2>INTERNSHIPS</h2>{{ internship_rows }}</section>
+<section class="section"><h2>SKILLS</h2>{{ skill_rows }}</section>
+<section class="section"><h2>ACHIEVEMENTS</h2>{{ achievement_rows }}</section>
+</body></html>

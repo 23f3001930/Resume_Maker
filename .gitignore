@@ -1,0 +1,33 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+**/.env.example
+**/.env.local.example
+
+# Local database and user resume data
+*.db
+*.sqlite
+*.sqlite3
+sample-data/
+tmp/
+
+# Next.js generated output and dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Build and operating system files
+dist/
+build/
+coverage/
+.DS_Store
+Thumbs.db
