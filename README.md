@@ -1,4 +1,4 @@
-# ResumeForge
+# ResumeMaker
 
 A portfolio-ready starter using Next.js (TypeScript), FastAPI, PostgreSQL, SQLAlchemy, and deterministic resume parsing. No OpenAI or other LLM dependency.
 
@@ -35,7 +35,7 @@ The builder saves and reloads resume drafts through the backend API. Its API add
 
 1. Deploy the API on Render using the repository's `render.yaml` Blueprint. The API uses the free instance and may take about a minute to wake after a period without traffic.
 2. Deploy the `frontend` folder on Vercel, linked to this GitHub repository.
-3. In the Vercel project settings, add `NEXT_PUBLIC_API_URL` with the public Render API URL, for example `https://resumeforge-api.onrender.com` (without a trailing slash), then redeploy.
+3. In the Vercel project settings, add `NEXT_PUBLIC_API_URL` with the public Render API URL, for example `https://resumemaker-api.onrender.com` (without a trailing slash), then redeploy.
 
 Each visitor's resume draft stays in that visitor's browser. The free Render service has temporary storage, so its database copy can be cleared when the service restarts; users should keep the browser's local copy or export their resume.
 
@@ -50,3 +50,13 @@ Each visitor's resume draft stays in that visitor's browser. The free Render ser
 - Next.js landing page starter
 
 This is a starter scaffold, not a finished production system. Before deployment, add migrations, complete CRUD APIs, refresh-token rotation, rate limiting, upload scanning, secure file storage, tests and deployment secrets.
+backend 
+cd C:\Users\Lenovo\Downloads\resumeforge_updated\Resume_Maker\backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+frontend 
+cd C:\Users\Lenovo\Downloads\resumeforge_updated\Resume_Maker\frontend
+npm install
+if (!(Test-Path .env.local)) { Copy-Item .env.local.example .env.local }
+npm run dev
