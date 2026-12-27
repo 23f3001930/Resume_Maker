@@ -42,3 +42,17 @@ The builder saves and reloads resume drafts through the backend API. Its API add
 - Next.js landing page starter
 
 This is a starter scaffold, not a finished production system. Before deployment, add migrations, complete CRUD APIs, refresh-token rotation, rate limiting, upload scanning, secure file storage, tests and deployment secrets.
+
+backend 
+cd C:\Users\Lenovo\Downloads\resumeforge_updated\Resume_Maker\backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+
+
+frontend
+cd C:\Users\Lenovo\Downloads\resumeforge_updated\Resume_Maker\frontend
+npm install
+if (!(Test-Path .env.local)) { Copy-Item .env.local.example .env.local }
+npm run dev
